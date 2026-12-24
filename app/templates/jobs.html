@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.jobs_title }}</h1>
+  <a class="pill" href="/">{{ T.dashboard }}</a>
+</div>
+<table class="tbl">
+  <tr><th>UTC</th><th>{{ T.jobs_type }}</th><th>{{ T.jobs_detail }}</th></tr>
+  {% for j in log %}
+  <tr class="job-{{ j.status }}">
+    <td class="mono">{{ j.ts }}</td>
+    <td><span class="badge-p {{ 'pass' if j.status == 'ok' else ('fail' if j.status == 'error' else 'quarantine') }}">{{ j.job }}</span></td>
+    <td>{{ j.detail }}</td>
+  </tr>
+  {% endfor %}
+  {% if not log %}<tr><td colspan="3" class="empty">{{ T.no_data }}</td></tr>{% endif %}
+</table>
+{% endblock %}

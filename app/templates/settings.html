@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ T.settings }}</h1>
+{% if saved %}<div class="flash-ok">{{ T.saved }}</div>{% endif %}
+<form method="post" action="/settings" class="settings-form" id="set-form">
+  <h2>{{ T.dashboard }}</h2>
+  <label>{{ T.set_poll }}<input class="txt" name="poll_interval_min" value="{{ vals.poll_interval_min or '60' }}"></label>
+  <label>{{ T.set_delh }}<input class="txt" name="mail_delete_after_h" value="{{ vals.mail_delete_after_h or '24' }}"></label>
+  <label class="check"><input type="checkbox" name="rdns_enabled" value="1" {{ 'checked' if vals.rdns_enabled == '1' }}> {{ T.set_rdns }}</label>
+  <p class="hint">{{ T.set_env_note }}</p>
+  <div class="btn-row">
+    <button type="button" class="btn sec" id="test-btn">{{ T.set_test }}</button>
+    <button type="submit" class="btn">{{ T.set_save }}</button>
+  </div>
+  <div id="test-result"></div>
+</form>
+<script>
+// проверка POP3 (параметры из env) без перезагрузки страницы
+document.getElementById('test-btn').onclick = async () => {
+  const out = document.getElementById('test-result');
+  out.textContent = '...';
+  const res = await fetch('/settings/test', {method: 'POST', body: new FormData()});
+  const j = await res.json();
+  out.textContent = j.ok ? '{{ T.set_test_ok }}'.replace('{n}', j.messages)
+                         : '{{ T.set_test_fail }}'.replace('{e}', j.error);
+};
+</script>
+{% endblock %}

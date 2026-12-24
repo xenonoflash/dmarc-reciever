@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.sources }}</h1>
+  <div class="pills">
+    <a class="pill {{ 'active' if days == 7 }}" href="/sources?days=7">{{ T.days7 }}</a>
+    <a class="pill {{ 'active' if days == 30 }}" href="/sources?days=30">{{ T.days30 }}</a>
+    <a class="pill {{ 'active' if days == 90 }}" href="/sources?days=90">{{ T.days90 }}</a>
+    <a class="pill {{ 'active' if days == 0 }}" href="/sources?days=0">∞</a>
+  </div>
+</div>
+<div class="row-head" style="margin:8px 0">
+  <input id="flt" class="txt" style="max-width:280px" placeholder="{{ T.src_filter }}">
+  <label class="check" style="gap:6px">
+    <input type="checkbox" id="grp"> {{ T.src_group_by }}
+  </label>
+</div>
+<table class="tbl" id="src-tbl">
+  <thead>
+  <tr>
+    <th class="sortable" data-k="ip">{{ T.sources_ip }}</th>
+    <th class="sortable" data-k="rdns_group">{{ T.src_rdns }}</th>
+    <th class="sortable" data-k="org">{{ T.sources_org }}</th>
+    <th class="sortable" data-k="country">{{ T.sources_country }}</th>
+    <th class="sortable num" data-k="m">{{ T.sources_msgs }}</th>
+    <th class="sortable num" data-k="rate">{{ T.sources_passrate }}</th>
+    <th class="sortable" data-k="last">{{ T.sources_last }}</th>
+    <th class="sortable" data-k="trusted">{{ T.sources_status }}</th>
+    <th></th>
+  </tr>
+  </thead>
+  <tbody id="src-body">
+  {% for r in rows %}
+  <tr data-ip="{{ r.ip }}"
+      data-net="{{ r.rdns_group }}" data-org="{{ r.org }}" data-country="{{ r.country }}"
+      data-m="{{ r.m }}" data-rate="{{ ((r.p * 100 / r.m) | round) if r.m else 0 }}"
+      data-last="{{ r.last }}" data-trusted="{{ 1 if r.trusted else 0 }}"
+      data-rdns="{{ r.rdns or '' }}" data-rdns-trusted="{{ 1 if r.rdns_trusted else 0 }}"
+      data-p="{{ r.p }}">
+    <td class="mono"><a href="/sources/{{ r.ip }}">{{ r.ip }}</a>
+      {% if r.rdns %}<br><span class="rdns">{{ r.rdns }}</span>{% endif %}</td>
+    <td class="mono">{{ r.rdns or '—' }}</td>
+    <td>{{ r.org or '—' }}</td>
+    <td>{{ r.country or '—' }}</td>
+    <td>{{ r.m }}</td>
+    <td>{% if r.m %}{{ ((r.p * 100 / r.m) | round) }}%{% else %}—{% endif %}</td>
+    <td class="mono">{{ r.last or '—' }}</td>
+    <td>{% if r.trusted %}<span class="badge-p pass" title="{{ T.sources_trusted }}">★</span>
+        {% else %}<span class="badge-p none">·</span>{% endif %}</td>
+    <td class="act">
+      {% if r.trusted %}
+      <button class="mini untrust-btn" data-ip="{{ r.ip }}" title="{{ T.sources_trust_remove }}">✕</button>
+      {% else %}
+      <button class="mini trust-btn" data-ip="{{ r.ip }}">✔</button>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

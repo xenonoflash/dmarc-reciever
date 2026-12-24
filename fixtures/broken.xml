@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Фикстура: битый (обрезанный) XML — парсер должен молча пропустить -->
+<feedback xmlns="https://dmarc.org">
+  <report_metadata>
+    <org_name>broken.example</org_name>
+    <report_id>broken-001</report_id>
+  <policy_published>
+    <domain>didelivery.ru</domain>
+    <p>none</p>

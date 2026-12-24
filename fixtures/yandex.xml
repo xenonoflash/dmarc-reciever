@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Фикстура: Яндекс Почта, plain XML, DKIM fail / SPF pass -->
+<feedback xmlns="http://mail.yandex.ru/dmarc">
+  <report_metadata>
+    <org_name>mail.yandex.ru</org_name>
+    <email>dmarc-support@yandex.ru</email>
+    <report_id>ya-20261223-0042</report_id>
+    <date_range><begin>1797862800</begin><end>1797949199</end></date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>didelivery.ru</domain>
+    <p>none</p><sp>none</sp><pct>100</pct><adkim>r</adkim><aspf>r</aspf>
+  </policy_published>
+  <record>
+    <row><source_ip>87.250.233.11</source_ip><count>18</count>
+      <policy_evaluated><disposition>none</disposition><dkim>fail</dkim><spf>pass</spf></policy_evaluated>
+    </row>
+    <identifiers><envelope_from>didelivery.ru</envelope_from><header_from>didelivery.ru</header_from></identifiers>
+    <auth_results>
+      <dkim><domain>didelivery.ru</domain><selector>s1</selector><result>fail</result></dkim>
+      <spf><domain>didelivery.ru</domain><result>pass</result></spf>
+    </auth_results>
+  </record>
+</feedback>

@@ -1,0 +1,12 @@
+services:
+  dmarc-receiver:
+    build: .
+    container_name: dmarc-receiver
+    restart: unless-stopped
+    ports:
+      - "${UI_PORT:-8080}:8080"
+    env_file: .env
+    volumes:
+      - ./data:/data
+      # GeoLite2-Country: кладём файл в ./geoip/ (см. README, раздел GeoIP)
+      - ./geoip:/app/geoip:ro

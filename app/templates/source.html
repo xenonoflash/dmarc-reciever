@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.src_title }} <span class="mono">{{ ip }}</span>
+      {% if is_trusted %}<span class="badge-p pass" title="{{ T.sources_trusted }}">★</span>
+      {% elif net_trusted %}<span class="badge-p pass" title="{{ T.src_net_badge }}">★</span>
+      {% elif rdns_trusted %}<span class="badge-p pass" title="{{ T.src_rdns_badge }}">★</span>{% endif %}</h1>
+  <div class="pills">
+    <a class="pill" href="/sources">{{ T.sources }}</a>
+    <form method="post" action="/sources/{{ ip }}/whois-refresh" class="inline">
+      <button class="mini">⟳ {{ T.src_refresh }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid2">
+  <div>
+    <h2>{{ T.src_dmarc }}</h2>
+    <table class="kv card">
+      <tr><th>{{ T.sources_msgs }}</th><td>{{ rec.m }}</td></tr>
+      <tr><th>{{ T.sources_passrate }}</th><td>{% if rec.m %}{{ ((rec.p * 100 / rec.m) | round) }}%{% else %}—{% endif %}</td></tr>
+      <tr><th>{{ T.src_first }}</th><td class="mono">{{ rec.first or '—' }}</td></tr>
+      <tr><th>{{ T.src_last }}</th><td class="mono">{{ rec.last or '—' }}</td></tr>
+      <tr><th>{{ T.src_hfrom }}</th><td class="mono">{{ hfrom | join(', ') or '—' }}</td></tr>
+      {% if info and info.rdns %}<tr><th>RDNS</th><td class="mono">{{ info.rdns }}</td></tr>{% endif %}
+      <tr><th>{{ T.sources_country }}</th><td>{{ (info and info.country) or (w and w.country) or '—' }}</td></tr>
+    </table>
+    {% if is_trusted %}
+    <form method="post" action="/trust" class="inline" style="margin-top:10px">
+      <input type="hidden" name="kind" value="ip"><input type="hidden" name="value" value="{{ ip }}">
+      <input type="hidden" name="action" value="remove">
+      <button class="mini">{{ T.sources_trust_remove }}</button>
+    </form>
+    {% else %}
+    <form method="post" action="/trust" class="inline" style="margin-top:10px">
+      <input type="hidden" name="kind" value="ip"><input type="hidden" name="value" value="{{ ip }}">
+      <input type="hidden" name="action" value="add">
+      <input name="note" placeholder="{{ T.sources_note }}" class="txt">
+      <button class="mini">{{ T.sources_trust_add }}</button>
+    </form>
+    {% endif %}
+    {% if rdns and rdns_domain and rdns_trusted %}
+    <form method="post" action="/trust" class="inline" style="margin-top:8px">
+      <input type="hidden" name="kind" value="rdns"><input type="hidden" name="value" value="{{ rdns_domain }}">
+      <input type="hidden" name="action" value="remove">
+      <button class="mini">★ {{ T.sources_trust_remove }} ({{ T.src_rdns }}: {{ rdns_domain }})</button>
+    </form>
+    {% elif rdns and rdns_domain %}
+    <form method="post" action="/trust" class="inline" style="margin-top:8px">
+      <input type="hidden" name="kind" value="rdns"><input type="hidden" name="value" value="{{ rdns_domain }}">
+      <input type="hidden" name="action" value="add">
+      <input name="note" placeholder="{{ T.sources_note }}" class="txt" value="{{ rdns_domain }}">
+      <button class="mini">★ {{ T.src_trust_rdns }}</button>
+    </form>
+    {% endif %}
+    {% if w and w.net_range and not net_trusted %}
+    <form method="post" action="/trust" class="inline" style="margin-top:8px">
+      <input type="hidden" name="kind" value="cidr"><input type="hidden" name="value" value="{{ w.net_range }}">
+      <input type="hidden" name="action" value="add">
+      <input name="note" placeholder="{{ T.sources_note }}" class="txt" value="{{ w.org or '' }}">
+      <button class="mini">{{ T.src_trust_net }}</button>
+    </form>
+    {% elif net_trusted and not is_trusted %}
+    <form method="post" action="/trust" class="inline" style="margin-top:8px">
+      <input type="hidden" name="kind" value="cidr"><input type="hidden" name="value" value="{{ w.net_range if w else '' }}">
+      <input type="hidden" name="action" value="remove">
+      <button class="mini">{{ T.sources_trust_remove }} ({{ T.src_net_badge }})</button>
+    </form>
+    {% endif %}
+  </div>
+  <div>
+    <h2>{{ T.src_org }}</h2>
+    {% if w %}
+    <table class="kv card">
+      <tr><th>{{ T.src_org }}</th><td><b>{{ w.org or '—' }}</b></td></tr>
+      <tr><th>{{ T.src_netname }}</th><td class="mono">{{ w.netname or '—' }}</td></tr>
+      <tr><th>{{ T.src_range }}</th><td class="mono">{{ w.net_range or '—' }}</td></tr>
+      <tr><th>{{ T.src_abuse }}</th><td class="mono">{{ w.abuse or '—' }}</td></tr>
+      <tr><th>{{ T.src_server }}</th><td class="mono">{{ w.server or '—' }}</td></tr>
+      <tr><th>{{ T.src_updated }}</th><td class="mono">{{ w.updated or '—' }}</td></tr>
+    </table>
+    <details class="raw-whois">
+      <summary>{{ T.src_raw }}</summary>
+      <pre>{{ w.raw }}</pre>
+    </details>
+    {% else %}
+    <div class="empty">{{ T.src_wait }}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.reports }}</h1>
+  <div class="pills">
+    <a class="pill {{ 'active' if days == 7 }}" href="/reports?days=7">{{ T.days7 }}</a>
+    <a class="pill {{ 'active' if days == 30 }}" href="/reports?days=30">{{ T.days30 }}</a>
+    <a class="pill {{ 'active' if days == 90 }}" href="/reports?days=90">{{ T.days90 }}</a>
+    <a class="pill {{ 'active' if days == 0 }}" href="/reports?days=0">∞</a>
+  </div>
+</div>
+<table class="tbl">
+  <tr><th>{{ T.reports_org }}</th><th>{{ T.reports_domain }}</th><th>{{ T.reports_table_date }}</th>
+      <th>{{ T.reports_msgs }}</th><th>{{ T.reports_passrate }}</th><th>{{ T.reports_policy }}</th></tr>
+  {% for r in rows %}
+  <tr onclick="location='/reports/{{ r.id }}'" class="clickable">
+    <td>{{ r.org_name }}</td><td>{{ r.policy_domain }}</td>
+    <td class="mono">{{ r.date_begin }} → {{ r.date_end }}</td>
+    <td>{{ r.m }}</td>
+    <td>{% if r.m %}{{ ((r.p * 100 / r.m) | round) }}%{% else %}—{% endif %}</td>
+    <td><span class="badge-p {{ r.policy_p }}">{{ r.policy_p }}</span></td>
+  </tr>
+  {% endfor %}
+  {% if not rows %}<tr><td colspan="6" class="empty">{{ T.no_data }}</td></tr>{% endif %}
+</table>
+{% endblock %}

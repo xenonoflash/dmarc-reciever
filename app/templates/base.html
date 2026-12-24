@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ T.title }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/chart.min.js"></script>
+<script src="/static/app.js" defer></script>
+<script src="/static/sources.js" defer></script>
+<script>window.SRC_I18N = {trust_add: {{ T.src_trust_add | tojson }}, sources_note: {{ T.sources_note | tojson }}, sources_trusted: {{ T.sources_trusted | tojson }}};</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">DMARC<span>receiver</span></a>
+  <nav>
+    <a href="/" class="{{ 'active' if page == 'dashboard' }}">{{ T.dashboard }}</a>
+    <a href="/sources" class="{{ 'active' if page == 'sources' }}">{{ T.sources }}</a>
+    <a href="/reports" class="{{ 'active' if page == 'reports' }}">{{ T.reports }}</a>
+    <a href="/settings" class="{{ 'active' if page == 'settings' }}">{{ T.settings }}</a>
+  </nav>
+  <div class="right">
+    <div class="bell-wrap">
+      <button id="bell" class="icon-btn" title="{{ T.alert_unread }}">🔔{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}</button>
+      <div id="alerts-panel" class="alerts-panel hidden">
+        {% if alerts_list %}
+          {% for a in alerts_list %}
+          <div class="alert-item {{ a.severity }}">
+            <div class="alert-text"><b>{{ a['title_' + lang] }}</b><br>{{ a['text_' + lang] }}</div>
+            <form method="post" action="/alerts/{{ a.id }}/read"><button class="mini">✕</button></form>
+          </div>
+          {% endfor %}
+          <form method="post" action="/alerts/read-all"><button class="mini wide">{{ T.alert_read_all }}</button></form>
+        {% else %}<div class="alert-empty">{{ T.alert_none }}</div>{% endif %}
+      </div>
+    </div>
+    <button id="fetch-btn" class="btn" title="{{ T.fetch_now }}">⬇ {{ T.fetch_now }}</button>
+    <a id="jobs-btn" class="icon-btn" href="/jobs" title="{{ T.jobs_title }}">🗒️</a>
+    <button id="theme-btn" class="icon-btn" title="{{ T.theme }}">🌗</button>
+    <span class="langs">
+      <a href="/lang/ru" class="{{ 'active' if lang == 'ru' }}" title="Русский">🇷🇺</a>
+      <a href="/lang/en" class="{{ 'active' if lang == 'en' }}" title="English">🇬🇧</a>
+    </span>
+  </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<div id="toast" class="toast hidden"></div>
+</body>
+</html>

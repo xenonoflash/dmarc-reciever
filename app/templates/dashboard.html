@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.dashboard }}</h1>
+  <div class="pills">
+    <a class="pill {{ 'active' if days == 7 }}" href="/?days=7">{{ T.days7 }}</a>
+    <a class="pill {{ 'active' if days == 30 }}" href="/?days=30">{{ T.days30 }}</a>
+    <a class="pill {{ 'active' if days == 90 }}" href="/?days=90">{{ T.days90 }}</a>
+    <a class="pill {{ 'active' if days == 0 }}" href="/?days=0">∞</a>
+  </div>
+</div>
+
+{% if data.kpi.messages == 0 %}
+<div class="empty">{{ T.no_data }}</div>
+{% endif %}
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-num">{{ data.kpi.messages }}</div><div class="kpi-cap">{{ T.kpi_messages }}</div></div>
+  <div class="kpi"><div class="kpi-num">{{ data.kpi.reports }}</div><div class="kpi-cap">{{ T.kpi_reports }}</div></div>
+  <div class="kpi ok"><div class="kpi-num">{{ data.kpi.rate }}%</div><div class="kpi-cap">{{ T.kpi_pass }}</div></div>
+  <div class="kpi {{ 'bad' if data.kpi.messages - data.kpi.passed > 0 }}"><div class="kpi-num">{{ data.kpi.messages - data.kpi.passed }}</div><div class="kpi-cap">{{ T.kpi_fail }}</div></div>
+</div>
+
+<h2>{{ T.chart_daily }}</h2>
+<div class="chart-box tall"><canvas id="c-daily"></canvas></div>
+
+<div class="grid2">
+  <div><h2>{{ T.chart_fail_types }}</h2><div class="chart-box"><canvas id="c-failtypes"></canvas></div></div>
+  <div><h2>{{ T.chart_orgs }}</h2><div class="chart-box"><canvas id="c-orgs"></canvas></div></div>
+  <div><h2>{{ T.chart_top_ips }}</h2><div class="chart-box"><canvas id="c-topips"></canvas></div></div>
+  <div><h2>{{ T.chart_hourly }}</h2><div class="chart-box"><canvas id="c-hourly"></canvas></div></div>
+  <div><h2>{{ T.chart_disposition }}</h2><div class="chart-box"><canvas id="c-disp"></canvas></div></div>
+  <div><h2>{{ T.chart_policy }}</h2><div class="chart-box"><canvas id="c-policy"></canvas></div></div>
+  <div><h2>{{ T.chart_alignment }}</h2><div class="chart-box"><canvas id="c-align"></canvas></div></div>
+  <div><h2>{{ T.chart_new_sources }}</h2><div class="chart-box"><canvas id="c-newsrc"></canvas></div></div>
+  <div><h2>{{ T.chart_delivery_share }}</h2><div class="chart-box"><canvas id="c-share"></canvas></div></div>
+  <div><h2>{{ T.chart_report_volume }}</h2><div class="chart-box"><canvas id="c-volume"></canvas></div></div>
+</div>
+
+<h2 id="recs">{{ T.rec_title }}</h2>
+<div class="recs">
+  {% for r in data.recs %}<div class="rec">{{ r }}</div>{% endfor %}
+</div>
+
+<h2>{{ T.reports }}</h2>
+<table class="tbl">
+  <tr><th>{{ T.reports_org }}</th><th>{{ T.reports_domain }}</th><th>{{ T.reports_table_date }}</th>
+      <th>{{ T.reports_msgs }}</th><th>{{ T.reports_passrate }}</th><th>{{ T.reports_policy }}</th></tr>
+  {% for r in data.last_reports %}
+  <tr onclick="location='/reports/{{ r.id }}'" class="clickable">
+    <td>{{ r.org_name }}</td><td>{{ r.policy_domain }}</td>
+    <td class="mono">{{ r.date_begin }} → {{ r.date_end }}</td>
+    <td>{{ r.m }}</td>
+    <td>{% if r.m %}{{ ((r.p * 100 / r.m) | round) }}%{% else %}—{% endif %}</td>
+    <td><span class="badge-p {{ r.policy_p }}">{{ r.policy_p }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+<script id="chart-data" type="application/json">{{ data.charts | tojson }}</script>
+{% endblock %}

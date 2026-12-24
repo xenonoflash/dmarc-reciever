@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ T.reports }} #{{ r.id }}</h1>
+  <div class="pills">
+    <a class="pill" href="/reports">{{ T.reports }}</a>
+    {% if r.raw_file %}<a class="pill" href="/reports/{{ r.id }}/raw">XML (.gz)</a>{% endif %}
+  </div>
+</div>
+<div class="report-head">
+  <table class="kv">
+    <tr><th>{{ T.reports_org }}</th><td>{{ r.org_name }} &lt;{{ r.email or '—' }}&gt;</td></tr>
+    <tr><th>{{ T.reports_domain }}</th><td>{{ r.policy_domain }}</td></tr>
+    <tr><th>{{ T.reports_table_date }}</th><td class="mono">{{ r.date_begin }} → {{ r.date_end }}</td></tr>
+    <tr><th>{{ T.reports_policy }}</th><td><span class="badge-p {{ r.policy_p }}">{{ r.policy_p }}</span> {{ r.policy_explain }}</td></tr>
+    <tr><th>adkim / aspf</th><td class="mono">{{ r.policy_adkim or 'r' }} / {{ r.policy_aspf or 'r' }}</td></tr>
+    <tr><th>report_id</th><td class="mono">{{ r.report_id }}</td></tr>
+  </table>
+</div>
+<h2>{{ T.details }}</h2>
+{% if recs %}
+<table class="tbl">
+  <tr><th>IP</th><th>{{ T.reports_msgs }}</th><th>SPF</th><th>DKIM</th><th>{{ T.reports_policy }}</th>
+      <th>header_from</th><th class="wide-col">{{ T.details }}</th></tr>
+  {% for rec in recs %}
+  <tr>
+    <td class="mono">{{ rec.source_ip }}</td>
+    <td>{{ rec.count }}</td>
+    <td><span class="badge-p {{ 'pass' if rec.spf_pass else 'fail' }}">{{ rec.spf_raw or ('pass' if rec.spf_pass else 'fail') }}</span></td>
+    <td><span class="badge-p {{ 'pass' if rec.dkim_pass else 'fail' }}">{{ rec.dkim_raw or ('pass' if rec.dkim_pass else 'fail') }}</span></td>
+    <td><span class="badge-p {{ rec.disposition }}">{{ rec.disposition or 'none' }}</span></td>
+    <td class="mono">{{ rec.header_from }}</td>
+    <td class="explain {{ rec.cls }}">{{ rec.explain }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="empty">{{ T.details_no_records }}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Фикстура: Microsoft MTTS, без namespace, крупный всплеск fail -->
+<feedback>
+  <report_metadata>
+    <org_name>Microsoft</org_name>
+    <email>dmarcreport@microsoft.com</email>
+    <report_id>ms-20261223-777</report_id>
+    <date_range><begin>1797862800</begin><end>1797949199</end></date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>didelivery.ru</domain>
+    <p>none</p><sp>none</sp><pct>100</pct>
+  </policy_published>
+  <record>
+    <row><source_ip>198.51.100.77</source_ip><count>1240</count>
+      <policy_evaluated><disposition>none</disposition><dkim>fail</dkim><spf>fail</spf></policy_evaluated>
+    </row>
+    <identifiers><header_from>didelivery.ru</header_from></identifiers>
+    <auth_results>
+      <dkim><domain>didelivery.ru</domain><selector>k1</selector><result>fail</result></dkim>
+      <spf><domain>didelivery.ru</domain><result>fail</result></spf>
+    </auth_results>
+  </record>
+</feedback>

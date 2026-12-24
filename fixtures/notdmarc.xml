@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Фикстура: валидный XML, но не DMARC-отчёт (нет report_metadata) -->
+<rss version="2.0">
+  <channel><title>Not a dmarc report</title><item><title>x</title></item></channel>
+</rss>
