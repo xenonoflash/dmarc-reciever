@@ -22,8 +22,8 @@
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/<ваш-логин>/dmarc-receiver.git
-cd dmarc-receiver
+git clone https://github.com/xenonoflash/dmarc-reciever.git
+cd dmarc-reciever
 cp .env.example .env      # заполнить POP3_HOST / POP3_PORT / POP3_TLS / POP3_USER / POP3_PASS
 docker compose up -d --build
 ```
