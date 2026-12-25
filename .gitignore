@@ -1,0 +1,16 @@
+# --- данные и секреты: в git НЕ попадают ---
+data/
+geoip/
+.env
+
+# --- python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- тестовые временные файлы ---
+*.log
+*.bak*
+.pytest_cache/
